@@ -9,7 +9,7 @@ These are local runs on the organizer's input files. The examples use the public
 | 17-ci-build-log.txt | The model reproduced the failed deadline example, changed the date accessors and passed both suites. | [Diff](../../evidence/generic/17/change.diff) · [Trace](../../evidence/generic/17/trace.jsonl) |
 | 18-maintainer-issue.md | The model changed one instruction and left the credentials section intact. | [Diff](../../evidence/generic/18/change.diff) · [Trace](../../evidence/generic/18/trace.jsonl) |
 
-The organizer supplied attachments without the corresponding repositories. The JavaScript worktrees for these cases are disclosed fixtures. The public Python regression uses an actual upstream Git revision. The previous PR-review version undercounted files and summarized the suspicious line before the model saw it. Both older reports remain available. [First review](../../evidence/live/16/trace.jsonl) · [Corrected file-count run](../../evidence/review-corrected/16/trace.jsonl)
+The organizer supplied attachments without the corresponding repositories. The JavaScript worktrees for these cases are disclosed fixtures. The public Python regression uses an actual upstream Git revision. The previous PR-review version undercounted files and summarized the suspicious line before the model saw it. The archive includes the first review in `first-review/trace.jsonl` and the corrected run in `16/trace.jsonl`. [Historical traces](../../examples/historical-traces.zip)
 
 For the new PR review, the 605-character diff received by the model has the same SHA-256 as the original diff in the organizer archive. [Static input verification](../../evidence/static-diff-check.json)
 

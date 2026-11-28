@@ -1,0 +1,13 @@
+diff --git a/index.js b/index.js
+index 0ad8660..5c6db71 100644
+--- a/index.js
++++ b/index.js
+@@ -139,7 +139,7 @@ export default function prettyBytes(number, options) {
+ 	number = divide(number, (options.binary ? 1024 : 1000) ** exponent);
+ 
+ 	if (!localeOptions) {
+-		number = number.toPrecision(3);
++		number = number.toPrecision(options.binary && number >= 1000 && number < 1024 ? 4 : 3);
+ 	}
+ 
+ 	const numberString = toLocaleString(Number(number), options.locale, localeOptions);

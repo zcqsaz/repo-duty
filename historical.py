@@ -13,11 +13,11 @@ from examples import ROOT
 
 ARCHIVE_SHA="988a6d374ca165a45d3d2835f49adb2f3eeb8ea78b30e1d3edb43d47ffce76ac"
 SOURCES=("oncall.py","workspace.py","sandbox.py","fixtures.py","upstream.py")
-PROOFS={"04":"live","16":"review-corrected","17":"live","18":"live","82":"upstream-final"}
+CASES=("04","16","17","18","82")
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("cases",nargs="+",choices=PROOFS)
+    p=argparse.ArgumentParser();p.add_argument("cases",nargs="+",choices=CASES)
     p.add_argument("--out",type=Path,required=True);a=p.parse_args()
     runtime=ROOT/".runtime"
     runtime.mkdir(exist_ok=True)
@@ -40,10 +40,14 @@ def main():
             shutil.copytree(runtime/"ava/node_modules",assets/"ava/node_modules")
         for case in a.cases:
             if (a.out/case).exists():raise FileExistsError(a.out/case)
+            trace=clean/"recordings"/case/"trace.jsonl"
+            trace.parent.mkdir(parents=True,exist_ok=True)
+            with ZipFile(ROOT/"examples/historical-traces.zip") as bundle:
+                trace.write_bytes(bundle.read(case+"/trace.jsonl"))
             # Before initializing its incident repository the historical parser depends on
             # Git finding no parent checkout. Run it outside the current project as originally.
             scratch=clean/"runs"
-            subprocess.run([sys.executable,str(clean/"oncall.py"),"--cases",case,"--replay",str(ROOT/"evidence"/PROOFS[case]),
+            subprocess.run([sys.executable,str(clean/"oncall.py"),"--cases",case,"--replay",str(clean/"recordings"),
                             "--out",str(scratch)],cwd=clean,check=True)
             shutil.copytree(scratch/case,a.out/case)
 
