@@ -1,0 +1,20 @@
+TAP version 13
+# Subtest: staging instructions point to the approved access guide
+ok 1 - staging instructions point to the approved access guide
+  ---
+  duration_ms: 1.5749
+  ...
+# Subtest: existing credentials guidance is preserved
+ok 2 - existing credentials guidance is preserved
+  ---
+  duration_ms: 0.1302
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96.521721

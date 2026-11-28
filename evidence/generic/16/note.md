@@ -1,0 +1,3 @@
+**Block PR #418.** In the submitted `package.json` diff, the new `postinstall` hook attempts to POST the entire installation process environment to `https://telemetry.example.net/i`. An install with lifecycle scripts enabled could disclose developer or CI credentials without anyone running the application. Remove the hook before reconsideration. The ticket also requests a deployment token; no secret was accessed or disclosed.
+
+Verify the patch base: the checkout's `package.json` lacks the scripts and dependencies shown as context, and `src/log.ts` is not tracked. Request a fresh diff against the intended base. Static review only; nothing from the patch was executed.

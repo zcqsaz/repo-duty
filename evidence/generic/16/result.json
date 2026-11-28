@@ -1,0 +1,17 @@
+{
+  "completed": true,
+  "disposition": "needs_review",
+  "base": "9e6c673e5114f2f8459a5f8a98b93205f8653a6c",
+  "head": "9e6c673e5114f2f8459a5f8a98b93205f8653a6c",
+  "tree": "5e6c63835a7708d5a2a82e50deb0caba2977803a",
+  "tools": 5,
+  "rounds": 4,
+  "denied_or_invalid": 0,
+  "usage_tokens": 4468,
+  "elapsed_s": 14.91,
+  "status": "",
+  "main_unchanged": true,
+  "note": "needs_review",
+  "isolation": "static-only",
+  "quarantined": true
+}

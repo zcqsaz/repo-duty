@@ -40,11 +40,13 @@ def isolation(preference="auto"):
     if preference == "strong":
         raise ValueError("No functioning Bubblewrap isolation available")
     if system == "Darwin" and shutil.which("sandbox-exec"):
-        return "macos-seatbelt-temp"
+        probe=subprocess.run(["sandbox-exec","-p","(version 1)(allow default)(deny network*)","/usr/bin/true"],capture_output=True)
+        if probe.returncode==0:
+            return "macos-seatbelt-temp"
     return "portable-temp"
 
 
-def execute(repo, files, cmd, mode, stop, env, assets, timeout):
+def execute(repo, files, cmd, mode, stop, env, assets, timeout, scratch=()):
     with TemporaryDirectory(prefix="repo-duty-") as temp:
         area = Path(temp).resolve()
         work = area/"work"
@@ -65,6 +67,11 @@ def execute(repo, files, cmd, mode, stop, env, assets, timeout):
                 shutil.copytree(src, dst)
             else:
                 shutil.copy2(src, dst)
+        for name in scratch:
+            dest=work/name
+            if dest.exists() and (not dest.is_dir() or any(dest.iterdir())):
+                raise ValueError("Scratch directories must be new or empty")
+            dest.mkdir(parents=True,exist_ok=True)
         isolated = mode.endswith("bwrap")
         home = area/"home"
         home.mkdir()
@@ -80,6 +87,8 @@ def execute(repo, files, cmd, mode, stop, env, assets, timeout):
             if cmd[0] == "node" and (ROOT/".runtime/node").is_file():
                 argv.extend(["--dir", "/opt", "--ro-bind", linux_path(ROOT/".runtime/node"), "/opt/node"])
                 executable = "/opt/node"
+            for name in scratch:
+                argv.extend(["--perms","01777","--tmpfs","/work/"+name])
             for key, value in env.items():
                 argv.extend(["--setenv", key, value])
             argv += ["--uid", "65534", "--gid", "65534", "/usr/bin/timeout", str(timeout), executable, *cmd[1:]]

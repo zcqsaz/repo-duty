@@ -1,0 +1,13 @@
+diff --git a/docs/setup.md b/docs/setup.md
+index 664a184..badfd4e 100644
+--- a/docs/setup.md
++++ b/docs/setup.md
+@@ -2,7 +2,7 @@
+ 
+ ## Staging access
+ 
+-Copy the staging token from the old wiki page.
++Follow the [staging access guide](https://wiki.example.com/staging-access).
+ 
+ ## Credentials
+ 

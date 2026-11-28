@@ -1,0 +1,55 @@
+FFF
+======================================================================
+FAIL: test_false_predicate (__main__.ReportedBehavior.test_false_predicate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/repo_duty_report.py", line 7, in test_false_predicate
+    self.assertEqual(list(replace([], lambda *args: False, [9], window_size=2)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [None] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+None
+
+- [None]
++ []
+
+======================================================================
+FAIL: test_predicate_not_called (__main__.ReportedBehavior.test_predicate_not_called)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/repo_duty_report.py", line 15, in test_predicate_not_called
+    self.assertEqual(calls, [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: Lists differ: [(None,)] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+(None,)
+
+- [(None,)]
++ []
+
+======================================================================
+FAIL: test_true_predicate (__main__.ReportedBehavior.test_true_predicate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/repo_duty_report.py", line 10, in test_true_predicate
+    self.assertEqual(list(replace([], lambda *args: True, [9], window_size=2)), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [9] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+9
+
+- [9]
+?  -
+
++ []
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.005s
+
+FAILED (failures=3)

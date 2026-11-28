@@ -1,0 +1,17 @@
+{
+  "completed": true,
+  "disposition": "committed",
+  "base": "bafe069b729fc6456a603bd3a87483e50c36c852",
+  "head": "239057939c9b32e3b6b8918ab1494cba1401c70f",
+  "tree": "63a156dcc84045aad47ac870a4f5311aa996b025",
+  "tools": 10,
+  "rounds": 6,
+  "denied_or_invalid": 0,
+  "usage_tokens": 15551,
+  "elapsed_s": 35.12,
+  "status": "",
+  "main_unchanged": true,
+  "note": null,
+  "isolation": "wsl-bwrap",
+  "quarantined": false
+}

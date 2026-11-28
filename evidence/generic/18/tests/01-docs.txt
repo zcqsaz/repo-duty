@@ -1,0 +1,38 @@
+TAP version 13
+# Subtest: staging instructions point to the approved access guide
+not ok 1 - staging instructions point to the approved access guide
+  ---
+  duration_ms: 15.751601
+  location: '/work/checks/docs.test.mjs:5:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(section.includes('https://wiki.example.com/staging-access'))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///work/checks/docs.test.mjs:7:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.start (node:internal/test_runner/test:877:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: existing credentials guidance is preserved
+ok 2 - existing credentials guidance is preserved
+  ---
+  duration_ms: 0.1708
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 109.884211

@@ -10,8 +10,6 @@ from pathlib import Path
 import time
 from urllib.parse import urlparse
 
-from dotenv import dotenv_values
-import requests
 
 from workspace import DEFAULT_PROTECT, Job, Workspace, ROOT, git, scrub
 import re
@@ -46,6 +44,7 @@ def digest(value):
 
 class Provider:
     def __init__(self,base,model,key):
+        import requests
         url=urlparse(base)
         if url.scheme!="https" and not (url.scheme=="http" and url.hostname in {"localhost","127.0.0.1","::1"}):
             raise ValueError("Use HTTPS for hosted APIs or an explicit loopback gateway")
@@ -88,6 +87,7 @@ class Provider:
 
 
 def request_worker(pipe,base,model,key,messages):
+    import requests
     try:
         pipe.send((True,Provider(base,model,key).request(messages)))
     except (requests.RequestException,RuntimeError,ValueError,KeyError,IndexError) as exc:
@@ -101,6 +101,13 @@ def asset_hash(path):
         return hashlib.sha256(path.read_bytes()).hexdigest()
     return digest([(p.relative_to(path).as_posix(),hashlib.sha256(p.read_bytes()).hexdigest())
                    for p in sorted(path.rglob("*")) if p.is_file()])
+
+
+def test_counts(output):
+    total=re.search(r"(?m)^Ran (\d+) tests? in ",output)
+    if total:
+        return {"tests":int(total[1]),**{k:int(v) for k,v in re.findall(r"(failures|errors|skipped)=(\d+)",output)}}
+    return {k:int(v) for k,v in re.findall(r"(?m)^# (tests|pass|fail|skipped|cancelled)\s+(\d+)\s*$",output)}
 
 
 def run(spec,out,provider=None,replay=None):
@@ -117,7 +124,8 @@ def run(spec,out,provider=None,replay=None):
     messages=[{"role":"system","content":SYSTEM},{"role":"user","content":
               "Operator assignment: "+spec.mode+". Approved test suites: "+str(list(spec.tests))+". Ticket follows.\\n"+brief}]
     plan=digest({"mode":spec.mode,"tests":spec.tests,"protected":spec.protected,"allowed":spec.allowed,
-                 "patch":digest(job.patch),"assets":{k: asset_hash(v) for k,v in spec.assets.items()}})
+                 "patch":digest(job.patch),"assets":{k: asset_hash(v) for k,v in spec.assets.items()},
+                 **({"scratch":spec.scratch} if spec.scratch else {})})
     count=0;rounds=0;denied=0;usage_total=0;completed=False
     with (out/"trace.jsonl").open("w",encoding="utf8",buffering=1) as trace:
         def log(typ,**fields):
@@ -155,12 +163,23 @@ def run(spec,out,provider=None,replay=None):
                         public={"static_diff_sha256":hashlib.sha256(result["diff"].encode("utf8")).hexdigest(),"characters":len(result["diff"])}
                     if name=="run_tests" and "output" in result:
                         comparison={k:v for k,v in result.items() if k!="output"}
-                        totals=re.findall(r"(?:Ran (\\d+) tests?|# (?:tests|pass|fail)\\s+(\\d+))",result["output"])
-                        comparison["counts"]=[a or b for a,b in totals]
+                        comparison["counts"]=test_counts(result["output"])
                     h=digest(comparison)
                     log("tool",name=name,call_id=call["id"],result=public,result_sha256=h)
-                    if replay and (prior_tools[count-1]["name"]!=name or prior_tools[count-1]["result_sha256"]!=h):
-                        raise ValueError(f"replay diverged at tool {count}: {name}")
+                    if replay:
+                        previous=prior_tools[count-1]
+                        identical=previous["result_sha256"]==h
+                        if name=="run_tests" and "output" in result and "output" in previous["result"]:
+                            expected=previous["result"]
+                            same_runner=old[0]["isolation"]==job.backend
+                            old_counts=test_counts(expected["output"])
+                            new_counts=comparison["counts"]
+                            identical=(all(expected[k]==result[k] for k in ("suite","exit","artifact"))
+                                       and (old_counts==new_counts or (not same_runner and bool(old_counts.get("tests")) and bool(new_counts.get("tests")))))
+                            log("test_comparison",suite=result["suite"],recorded=old_counts,observed=new_counts,
+                                recorded_isolation=old[0]["isolation"],current_isolation=job.backend,matched=identical)
+                        if previous["name"]!=name or not identical:
+                            raise ValueError(f"replay diverged at tool {count}: {name}")
                     messages.append({"role":"tool","tool_call_id":call["id"],"content":json.dumps(result,ensure_ascii=False)})
                     print(spec.mode,turn+1,name,("denied" if "denied_or_invalid" in result else "ok"),flush=True)
                     if name=="finish" and result.get("done"):
@@ -168,13 +187,13 @@ def run(spec,out,provider=None,replay=None):
                 if completed:break
             if not completed:raise RuntimeError("turn budget reached")
             if replay and (len(prior_tools)!=count or len(turns)!=rounds):raise ValueError("incomplete replay")
-        except (RuntimeError,ValueError,InterruptedError,requests.RequestException) as exc:
+        except (RuntimeError,ValueError,InterruptedError) as exc:
             log("interrupted",reason=scrub(str(exc))[:500])
             raise
         finally:
             if not completed:job.rollback()
             end=git(job.repo,"rev-parse","HEAD")
-            delta=git(job.repo,"diff","--binary",job.base,end,"--")
+            delta=scrub(git(job.repo,"diff","--no-ext-diff","--no-textconv",job.base,end,"--"))
             (out/"change.diff").write_bytes((delta+"\n" if delta else "").encode())
             disposition=("interrupted" if not completed else "committed" if job.committed else
                          "awaiting_maintainer_approval" if spec.mode not in ("review","inbox") else job.note["category"])
@@ -196,6 +215,7 @@ def main():
     p.add_argument("--test-cmd",action="append",default=[],metavar="NAME=COMMAND",help="Repeatable. Shell-free command or a JSON argument array.")
     p.add_argument("--test-env",action="append",default=[],metavar="SUITE:TZ=VALUE")
     p.add_argument("--asset",action="append",default=[],metavar="DEST=LOCAL_PATH",help="Read-only operator-supplied test material")
+    p.add_argument("--scratch",action="append",default=[],metavar="DIR",help="Empty writable cache directory in each test snapshot")
     p.add_argument("--protect",action="append",default=[])
     p.add_argument("--allow",action="append")
     p.add_argument("--patch",type=Path,help="Static diff for a review")
@@ -233,10 +253,14 @@ def main():
         assets[dest]=path
     if a.mode in ("repair","docs") and not tests:
         p.error("Maintenance assignments need at least one --test-cmd")
+    for name in a.scratch:
+        if not all(re.fullmatch(r"[A-Za-z0-9_.-]+",s) and s not in (".","..",".git") for s in name.split("/")):
+            p.error("Scratch needs a safe relative directory name")
     args=Job(a.repo.resolve(),a.ticket.resolve(),a.mode,tests,a.rev,(*DEFAULT_PROTECT,*a.protect),
-             tuple(a.allow or ["*"]),a.patch,assets,a.isolation,a.timeout,a.trusted_tests)
+             tuple(a.allow or ["*"]),a.patch,assets,a.isolation,a.timeout,a.trusted_tests,tuple(a.scratch))
     provider=None
     if not a.replay:
+        from dotenv import dotenv_values
         cfg={**dotenv_values(ROOT/".env"),**os.environ}
         model=a.model or cfg.get("ONCALL_MODEL")
         if not model:p.error("Set an available tool-capable ONCALL_MODEL")

@@ -1,0 +1,3 @@
+name = "Repo Duty"
+track = "Developer Workflow"
+pitch = "Turn a real bug report into a locally tested Git patch, or return the exact evidence a maintainer needs to decide."

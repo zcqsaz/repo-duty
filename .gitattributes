@@ -1,2 +1,6 @@
 * text=auto eol=lf
 *.mp4 binary
+*.pack binary
+# Preserve the exact bytes fingerprinted by the first live public-issue run.
+examples/replace/ticket.md -text
+examples/replace/reported.py -text

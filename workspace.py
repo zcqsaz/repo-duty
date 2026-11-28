@@ -52,6 +52,7 @@ class Job:
     isolation: str = "auto"
     timeout: int = 90
     trusted_tests: bool = False
+    scratch: tuple = ()
 
 
 class Workspace:
@@ -116,8 +117,7 @@ class Workspace:
             p = self.file(a["path"])
             first = max(1,int(a["line"]))
             lines = p.read_text(encoding="utf8",errors="replace").splitlines()
-            return {"path":a["path"],"line":first,"text":"\n".join(lines[first-1:first+109])[:16000] if not lines else
-                    scrub("\n".join(lines[first-1:first+109]))[:16000],"lines":len(lines)}
+            return {"path":a["path"],"line":first,"text":scrub("\n".join(lines[first-1:first+109]))[:16000],"lines":len(lines)}
         if name == "search":
             term = a["literal"].casefold()
             if not term or len(term)>200:
@@ -148,7 +148,7 @@ class Workspace:
                 raise ValueError("This host cannot enforce network isolation. Only operator-trusted tests may use portable-temp.")
             cmd, env = self.job.tests[suite]
             self.test_no += 1
-            rc, output = execute(self.repo,self.files,cmd,self.backend,self.stop,env,self.job.assets,self.job.timeout)
+            rc, output = execute(self.repo,self.files,cmd,self.backend,self.stop,env,self.job.assets,self.job.timeout,self.job.scratch)
             output = scrub(output)
             fname = f"tests/{self.test_no:02}-{suite}.txt"
             (self.out/fname).write_text(output,encoding="utf8")

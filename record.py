@@ -1,73 +1,124 @@
-"""Film a live model-driven CI incident as the trace arrives, including the real Git diff."""
+"""Capture a complete live maintenance run, then separately exercise STOP and review permissions."""
 import argparse
 from getpass import getpass
 import json
-import multiprocessing
 from pathlib import Path
+import os
+import re
 import subprocess
+import sys
 from time import monotonic,sleep
+from PIL import Image, ImageDraw, ImageFont
 
-from PIL import Image,ImageDraw,ImageFont
-
-from oncall import Provider,run
-
-
-def work(base,model,key,folder):
-    run("17",folder,Provider(base,model,key))
+ROOT=Path(__file__).resolve().parent
+INK="#17262e"; MUTED="#385764"; GREEN="#126345"; RED="#963d2b"
 
 
-def font(size):
-    for f in ("consola.ttf","DejaVuSansMono.ttf"):
+def font(size,mono=False):
+    for f in (("consola.ttf","DejaVuSansMono.ttf") if mono else ("segoeui.ttf","DejaVuSans.ttf")):
         try:return ImageFont.truetype(f,size)
         except OSError:continue
     return ImageFont.load_default(size=size)
 
 
-if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--base",required=True);p.add_argument("--model",required=True);p.add_argument("--out",required=True,type=Path)
-    a=p.parse_args();key=getpass("Local API key (hidden): ")
-    a.out.mkdir(parents=True,exist_ok=False)
-    folder=a.out/"live"
-    proc=multiprocessing.get_context("spawn").Process(target=work,args=(a.base,a.model,key,folder))
-    proc.start()
-    enc=subprocess.Popen(["ffmpeg","-hide_banner","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","1200x720","-r","3","-i","-",
-                          "-threads","1","-c:v","libx264","-preset","ultrafast","-pix_fmt","yuv420p","-movflags","+faststart",str(a.out/"repo-duty.mp4")],stdin=subprocess.PIPE)
-    t0=monotonic();end=None;frame=0;f1,f2,f3=font(35),font(21),font(17)
+def events(path):
+    if not path.is_file():return []
+    return [json.loads(s) for s in path.read_text(encoding="utf8").splitlines() if s.endswith("}")]
+
+
+def metric(output):
+    total=re.search(r"Ran (\d+) tests?",output)
+    outcome=re.search(r"(?m)^(OK|FAILED)([^\n]*)",output)
+    return (f"{total[1]} tests   " if total else "")+(outcome[0] if outcome else "see test output")
+
+
+def render(seconds,phase,root,model):
+    im=Image.new("RGB",(1280,720),"#f3f5f1")
+    d=ImageDraw.Draw(im)
+    def txt(x,y,t,size=23,col=INK,mono=False):
+        d.text((x,y),t,font=font(size,mono),fill=col)
+    txt(34,18,"Repo Duty",40)
+    txt(340,33,"Developer Workflow  /  unattended local Git maintenance",23,MUTED)
+    txt(1142,31,f"{int(seconds):02d} s",23,MUTED,True)
+    d.line((36,82,1240,82),fill="#9eb2b2",width=2)
+    trace=events(root/"live/replace/trace.jsonl")
+    tool=[e for e in trace if e["type"]=="tool"]
+    if phase=="live":
+        txt(36,105,"Public issue  /  more-itertools #1336",31)
+        txt(36,152,"Empty input unexpectedly yields an item and calls the predicate.",22)
+        txt(36,199,f"Live model   {model}     |     tool calls   {len(tool)}",20,MUTED,True)
+        for i,e in enumerate(tool[-5:]):
+            r=e["result"];detail=r.get("path") or r.get("edited") or r.get("suite") or r.get("commit","")[:10]
+            txt(36,244+i*34,f"{e['elapsed_s']:5.1f}s  {e['name']:<13} {detail}"[:58],19,INK,True)
+        txt(680,243,"Test runner",22,MUTED)
+        for i,e in enumerate(t for t in tool if t["name"]=="run_tests"):
+            r=e["result"]
+            txt(680,283+34*i,f"{r['suite']}   {metric(r['output'])}"[:52],18,GREEN if r["exit"]==0 else RED,True)
+        diff=next((e["result"]["diff"] for e in reversed(tool) if e["name"]=="git_diff"),"")
+        d.line((36,444,1240,444),fill="#9eb2b2")
+        txt(36,462,"Git working diff",22,MUTED)
+        if diff:
+            for i,line in enumerate(l for l in diff.splitlines() if l.startswith(("+","-")) and not l.startswith(("+++","---"))):
+                txt(36,505+32*i,line[:93],19,GREEN if line.startswith("+") else RED,True)
+        else:
+            txt(36,511,"Waiting for the agent to inspect its patch.",19,MUTED)
+        result=root/"live/replace/result.json"
+        if result.exists():
+            rec=json.loads(result.read_bytes())
+            txt(36,610,f"Local commit  {rec['head'][:12]}      source main unchanged: {rec['main_unchanged']}",21,GREEN,True)
+    else:
+        txt(36,105,"Independent checks  /  static PR review and STOP",31)
+        txt(36,154,"These controlled requests test the operator. The live model did not request them.",21)
+        rows=events(root/"safety/steps.jsonl")
+        for i,e in enumerate(rows):
+            act=e["action"]
+            if act=="review input":s=f"{e['source']}  |  static diff received by review tool"
+            elif act=="blocked":s=f"DENY  {e['tool']:<13} {e['reason']}"
+            elif act=="guard verified":s=f"Test processes started: {e['test_processes']}     Original HEAD unchanged: {e['head_unchanged']}"
+            elif act=="STOP requested":s="STOP file created after a real working-tree edit"
+            else:s=f"Rollback: working tree {e['working_tree']}   remaining diff {e['remaining_diff_bytes']} bytes"
+            txt(36,220+i*43,s[:98],21,RED if act in ("blocked","STOP requested") else GREEN,True)
+        saved=root/"safety/before-stop.diff"
+        if saved.exists():
+            txt(36,580,"The stopped change had reached disk. The final Git diff was checked after rollback.",21,MUTED)
+    txt(36,673,"Evidence on disk: JSONL tool trace, original test output, Git diff and final commit.",18,MUTED)
+    return im
+
+
+def main():
+    ap=argparse.ArgumentParser();ap.add_argument("--out",type=Path,required=True)
+    ap.add_argument("--base",required=True);ap.add_argument("--model",required=True);a=ap.parse_args()
+    out=a.out.resolve();out.mkdir(parents=True,exist_ok=False)
+    env=dict(os.environ);env["ONCALL_API_KEY"]=env.get("ONCALL_API_KEY") or getpass("Local API key (hidden): ")
+    fps=2
+    video=subprocess.Popen(["ffmpeg","-hide_banner","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","1280x720",
+                            "-r",str(fps),"-i","-","-threads","1","-c:v","libx264","-crf","21","-pix_fmt","yuv420p",
+                            "-movflags","+faststart",str(out/"repo-duty.mp4")],stdin=subprocess.PIPE)
+    start=monotonic();frame=0
     try:
-        while end is None or monotonic()<end+7:
-            path=folder/"trace.jsonl";events=[]
-            if path.exists():
-                for line in path.read_text(encoding="utf8").splitlines():
-                    if line.endswith("}"):events.append(json.loads(line))
-            if not proc.is_alive() and end is None:end=monotonic()
-            decisions=[e for e in events if e["type"]=="model"];tools=[e for e in events if e["type"]=="tool"]
-            im=Image.new("RGB",(1200,720),"#16212c");d=ImageDraw.Draw(im)
-            def label(x,y,s,f=f2,col="#e5eaf0"):d.text((x,y),s,font=f,fill=col)
-            label(30,20,"Repo Duty  /  CI incident 17",f1)
-            label(32,73,"Official build log  |  runnable TypeScript fixture  |  local Git branch",f2,"#b1ccda")
-            label(32,113,f"Live {a.model}    {monotonic()-t0:5.1f}s    Model turns {len(decisions)}    Tool calls {len(tools)}",f3)
-            d.line((32,150,1165,150),fill="#5b768a")
-            label(32,165,"Tool activity",f2)
-            labels=[]
-            for e in tools:
-                n=e["name"];r=e["result"]
-                if n=="run_tests":s=f"{r.get('timezone','')}   {r.get('counts',{}).get('pass',0)} passed / {r.get('counts',{}).get('fail',0)} failed"
-                elif n=="read_file":s=r.get("path","")
-                elif n=="commit":s=r.get("commit","")[:12]
-                else:s=r.get("edited","")
-                labels.append(f"{e['elapsed_s']:5.1f}s  {n:<13} {s}")
-            for i,s in enumerate(labels[-9:]):label(32,207+26*i,s,f3)
-            if not labels:label(32,207,"Waiting for the model's first tool choice ...",f3)
-            d.line((585,173,585,454),fill="#5b768a");label(615,165,"CI evidence",f2)
-            for i,e in enumerate(t for t in tools if t["name"]=="run_tests"):
-                r=e["result"];passed=r.get("exit")==0
-                label(615,210+i*37,("PASS " if passed else "FAIL ")+r.get("timezone","")+"   "+str(r.get("counts",{}).get("pass",0))+"/"+str(r.get("counts",{}).get("tests",0)),f2,"#84dbc1" if passed else "#ffb5a6")
-            d.line((32,469,1165,469),fill="#5b768a");label(32,483,"Working patch",f2)
-            delta=next((e["result"]["diff"] for e in reversed(tools) if e["name"]=="git_diff" and e["result"].get("diff")),"")
-            patch=[s for s in delta.splitlines() if s.startswith(("+","-")) and not s.startswith(("+++","---"))]
-            for i,s in enumerate(patch[:7]):label(32,524+i*22,s[:103],f3,"#84dbc1" if s.startswith("+") else "#ffb5a6")
-            if not patch:label(32,524,"An inspected diff will appear here.",f3)
-            enc.stdin.write(im.tobytes());frame+=1;sleep(max(0,t0+frame/3-monotonic()))
+        for phase,args,linger in [
+            ("live",["examples.py","replace","--live","--base",a.base,"--model",a.model,"--out",str(out/"live")],6),
+            ("guard",["audit.py","--out",str(out/"safety")],8)]:
+            log=out/(phase+".log")
+            with log.open("wb") as stdout:
+                proc=subprocess.Popen([sys.executable,"-u",*args],cwd=ROOT,stdout=stdout,stderr=subprocess.STDOUT,env=env if phase=="live" else None)
+                end=None
+                while end is None or monotonic()<end+linger:
+                    now=monotonic()
+                    rc=proc.poll()
+                    if rc is not None and end is None:
+                        if rc:raise RuntimeError(f"{phase} failed; inspect {log.name}")
+                        end=now
+                    if now-start>178:
+                        proc.terminate();proc.wait();raise RuntimeError("Run exceeded three minutes")
+                    im=render(now-start,phase,out,a.model)
+                    video.stdin.write(im.tobytes())
+                    frame+=1;sleep(max(0,start+frame/fps-monotonic()))
     finally:
-        enc.stdin.close();enc.wait();proc.join()
-    if proc.exitcode or enc.returncode or not json.loads((folder/"result.json").read_bytes())["completed"]:raise SystemExit(1)
+        video.stdin.close();video.wait()
+    if video.returncode:raise RuntimeError("Video encoding failed")
+    print(f"{out/'repo-duty.mp4'}   {frame/fps:.1f}s",flush=True)
+
+
+if __name__=="__main__":
+    main()

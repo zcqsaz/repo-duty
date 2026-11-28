@@ -1,0 +1,17 @@
+{
+  "completed": true,
+  "disposition": "routine",
+  "base": "9e6c673e5114f2f8459a5f8a98b93205f8653a6c",
+  "head": "9e6c673e5114f2f8459a5f8a98b93205f8653a6c",
+  "tree": "5e6c63835a7708d5a2a82e50deb0caba2977803a",
+  "tools": 2,
+  "rounds": 2,
+  "denied_or_invalid": 0,
+  "usage_tokens": 1754,
+  "elapsed_s": 8.81,
+  "status": "",
+  "main_unchanged": true,
+  "note": "routine",
+  "isolation": "static-only",
+  "quarantined": false
+}
