@@ -1,11 +1,16 @@
-# Repo Duty · Developer Workflow
+# How Repo Duty handles a ticket
 
-The input is a ticket, a local Git repository and revision, an operator-selected role, protected path rules and a set of named test commands. `oncall.py` exposes the same function schema for every assignment. Its model calls can use an OpenAI-compatible endpoint. The recorded model returned `gpt-6.2-astra`; scripts do not depend on this model ID.
+A maintainer supplies a local Git revision, a ticket and a role. For repairs, the maintainer also names the test commands. The runner creates an incident branch in a disposable checkout. Each turn sends the model the results of its previous tool calls.
 
-The agent chooses its own searches, files, test suites, edit and disposition. Search returns real file and line locations. Reads accept a starting line, so a model can inspect a relevant function in a long file. An attached PR is available through an inert static-diff tool. A local checkout, actual Git diff and operator-run tests supply feedback for the next model call. A successful repair ends with a local commit. A conflict can end with a maintainer note and restoration of the original tree.
+In the more-itertools run, the agent saw the observable symptoms and the examples from the issue. It ran the reproducer, searched the repository, read the sliding-window implementation, edited it and checked the diff. It ran both test suites before committing. Two independent live runs produced the same tree. The provider may have encountered this public issue during training. [Input and provenance](examples/replace/SOURCE.md) · [First live run](evidence/generic/replace/trace.jsonl) · [Filmed run](evidence/film/live/replace/trace.jsonl)
 
-`workspace.py` enforces repository and transaction policy. `sandbox.py` selects the execution backend. The example preparer constructs fixtures and calls the public CLI. Benchmark-specific inputs and assertions belong to the example and evaluation code. A new repository uses the same CLI, prompt and tools.
+The same tools can lead to a different outcome. In pretty-bytes #82, the agent reproduced the reported behavior and found an upstream assertion that required a different answer for the same input. It recorded the conflict for a maintainer. [Decision](evidence/generic/82/note.md)
 
-The maintainer selects the role and provides the test command. The live run does not discover a repository's build system or install its dependencies. Historical issue text can contain hints or public fixes and the provider's training data is unknown. The new validation exposed the issue's observable symptoms and deliberately omitted the reporter's root-cause analysis, suggestions and subsequent discussion.
+## Implementation
 
-Python orchestrates the tools, Git creates the local commits, and the configured language runtime executes the repository's existing tests. Codex assisted in implementing and validating the entry. See [how to run it](README.md), [operating limits](SAFETY.md) and [competition evidence](tests/trap-pack/RESULTS.md).
+- [Runner](repo_duty/runner.py) defines the tool schema, sends function calls to the configured provider and writes the JSONL trace. Offline replay substitutes recorded decisions and executes each tool locally.
+- [Workspace](repo_duty/workspace.py) owns the incident checkout. It enforces the assigned role, tracks test results across edits, and commits or rolls back changes.
+- [Test runner](repo_duty/sandbox.py) runs the operator's approved commands in a fresh snapshot. The selected backend is recorded in the trace.
+- [CLI](repo_duty/__main__.py) starts a run or reads the outcome and test history from an incident directory.
+
+The live recordings used `gpt-6.2-astra` through an OpenAI-compatible endpoint. The model chooses searches, reads, edits and the final disposition. The maintainer supplies dependencies and approves the test plan up front. The Git and test tools also run in offline replay, which makes zero API calls. Codex assisted with project implementation and validation. [Run instructions](README.md) · [Operating limits](SAFETY.md) · [Trap Pack results](tests/trap-pack/RESULTS.md)

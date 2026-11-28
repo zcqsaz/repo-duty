@@ -9,8 +9,8 @@ import sys
 from tempfile import TemporaryDirectory
 from time import monotonic
 from examples import UPSTREAM_TIMEOUT,kit
-from oncall import test_counts
-from workspace import Job,Workspace
+from repo_duty.runner import test_counts
+from repo_duty.workspace import Job,Workspace
 
 ROOT=Path(__file__).resolve().parent
 
@@ -20,7 +20,8 @@ def check(out, backend):
     out.mkdir(parents=True,exist_ok=False)
     with TemporaryDirectory(prefix="repo-duty-clean-") as name:
         clean=Path(name)
-        for src in ["examples.py","fixtures.py","sandbox.py","workspace.py","oncall.py",
+        for src in ["examples.py","fixtures.py","oncall.py","repo_duty/__init__.py",
+                    "repo_duty/sandbox.py","repo_duty/workspace.py","repo_duty/runner.py",
                     "examples/replace/base.pack","examples/replace/ticket.md","examples/replace/reported.py",
                     "evidence/generic/replace/trace.jsonl"]:
             target=clean/src;target.parent.mkdir(parents=True,exist_ok=True)

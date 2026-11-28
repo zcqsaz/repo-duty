@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repo-duty"
+version = "0.1.0"
+description = "Reproduce a bug report and test a local Git patch in a disposable checkout"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+dynamic = ["dependencies"]
+
+[project.urls]
+Repository = "https://github.com/zcqsaz/repo-duty"
+
+[project.scripts]
+repo-duty = "repo_duty.__main__:main"
+
+[tool.setuptools]
+packages = ["repo_duty"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}

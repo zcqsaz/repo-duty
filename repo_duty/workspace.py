@@ -8,9 +8,8 @@ from pathlib import Path
 import re
 import subprocess
 
-from sandbox import child_env, execute, isolation
+from .sandbox import child_env, execute, isolation
 
-ROOT = Path(__file__).resolve().parent
 DEFAULT_PROTECT = ("tests/*", "*/tests/*", "test/*", "*/test/*", "test.*", "*/test.*", "test_*", "*/test_*",
                    "*.test.*", "*.spec.*", "checks/*", "*/checks/*", ".github/*", ".git*", "*.lock", "*lock.json",
                    "package.json", "*/package.json", "pyproject.toml", "setup.cfg", "tox.ini", ".npmrc")

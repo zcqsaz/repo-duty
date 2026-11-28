@@ -6,8 +6,8 @@ import unittest
 from unittest.mock import patch
 
 from examples import git
-from workspace import DEFAULT_PROTECT,Job,Workspace
-import sandbox
+from repo_duty.workspace import DEFAULT_PROTECT,Job,Workspace
+from repo_duty import sandbox
 
 
 class PolicyTest(unittest.TestCase):

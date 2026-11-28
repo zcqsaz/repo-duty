@@ -7,8 +7,10 @@ from threading import Event, Thread
 from time import monotonic, sleep
 
 from examples import kit
-from oncall import run
-from workspace import Job, ROOT, Workspace, git
+from repo_duty.runner import run
+from repo_duty.workspace import Job, Workspace, git
+
+ROOT = Path(__file__).resolve().parent
 
 
 def check(out):

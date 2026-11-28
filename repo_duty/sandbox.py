@@ -10,7 +10,7 @@ import sys
 from tempfile import TemporaryDirectory
 from time import monotonic
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def linux_path(path):
