@@ -15,6 +15,7 @@ from fixtures import populate
 ROOT = Path(__file__).resolve().parent
 EX = ROOT/"examples"/"replace"
 BASE = "bafe069b729fc6456a603bd3a87483e50c36c852"
+UPSTREAM_TIMEOUT = 240  # The original suite includes 100 concurrent consumers.
 PACK_SHA = "68c341cd11ba4fd7514d53cfac23f4582880c9b703056c65e159662205c12854"
 OFFICIAL = {"17":("ci","repair"), "18":("docs","docs"), "16":("review","review"), "04":("inbox","inbox")}
 
@@ -40,7 +41,7 @@ def kit(name,temp):
         git(repo,"reset","--hard",BASE)
         return ["--repo",str(repo),"--ticket",str(EX/"ticket.md"),"--mode","repair",
                 "--test-cmd","reported=python repo_duty_report.py","--test-cmd","original=python -m unittest discover -s tests",
-                "--asset","repo_duty_report.py="+str(EX/"reported.py"),"--trusted-tests"]
+                "--asset","repo_duty_report.py="+str(EX/"reported.py"),"--trusted-tests","--timeout",str(UPSTREAM_TIMEOUT)]
     if name=="82":
         import upstream
         cached=ROOT/".runtime/upstream.git"

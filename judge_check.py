@@ -8,7 +8,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from time import monotonic
-from examples import kit
+from examples import UPSTREAM_TIMEOUT,kit
 from oncall import test_counts
 from workspace import Job,Workspace
 
@@ -32,7 +32,7 @@ def check(out, backend):
         baseline_dir=out/"baseline";baseline_dir.mkdir()
         baseline=Workspace(Job(seed/"source",clean/"examples/replace/ticket.md","repair",
                                tests={"original":(["python","-m","unittest","discover","-s","tests"],{})},
-                               isolation=backend,trusted_tests=True),baseline_dir,"2026-11-28T10:00:00Z")
+                               isolation=backend,trusted_tests=True,timeout=UPSTREAM_TIMEOUT),baseline_dir,"2026-11-28T10:00:00Z")
         baseline_test=baseline.call("run_tests",{"suite":"original"})
         baseline_counts=test_counts(baseline_test["output"])
         assert baseline_test["exit"]==0 and baseline_counts.get("tests",0)>0

@@ -19,7 +19,7 @@ The command measures the untouched upstream suite on the host, re-executes the r
 | Ubuntu under WSL2, Python 3.14, Linux Bubblewrap | Before and after repair, upstream discovered 930; 925 passed, 5 skipped. All three issue checks passed after repair. | [26.02 s](evidence/acceptance-linux/timing.json) |
 | Native Windows, Python 3.12, portable temporary directory | Before and after repair, upstream discovered and passed 929. All three issue checks passed after repair. | [50.69 s](evidence/acceptance-windows/timing.json) |
 
-Each produced local commit `9f7875d88e0c358b3b8974f7d68319d72752cdd5` and the same tree and patch. macOS is included in the matrix; the available host provided Windows and Linux measurements. The suite exposes a different number of tests under the two measured runtimes. The replay records both counts and the exit verdict.
+Both local runs produced commit `9f7875d88e0c358b3b8974f7d68319d72752cdd5` and the same tree and patch. The suite discovers different numbers of tests across runtimes, so replay checks the verdict and compares the repaired suite with the untouched baseline on the same host. GitHub Actions publishes timing receipts for Linux, Windows and macOS. [Hosted replay results](https://github.com/zcqsaz/repo-duty/actions/workflows/replay.yml)
 
 ## Live evidence
 
