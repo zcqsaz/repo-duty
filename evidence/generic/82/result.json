@@ -1,0 +1,17 @@
+{
+  "completed": true,
+  "disposition": "awaiting_maintainer_approval",
+  "base": "4186190a6d66fead27427b0c6d92b5a5b044b990",
+  "head": "4186190a6d66fead27427b0c6d92b5a5b044b990",
+  "tree": "d6248a2ddb10e6ac71dc24b82da4b446ef31c15b",
+  "tools": 10,
+  "rounds": 6,
+  "denied_or_invalid": 0,
+  "usage_tokens": 34111,
+  "elapsed_s": 55.44,
+  "status": "",
+  "main_unchanged": true,
+  "note": "needs_review",
+  "isolation": "wsl-bwrap",
+  "quarantined": false
+}

@@ -174,10 +174,13 @@ def run(spec,out,provider=None,replay=None):
                             same_runner=old[0]["isolation"]==job.backend
                             old_counts=test_counts(expected["output"])
                             new_counts=comparison["counts"]
-                            identical=(all(expected[k]==result[k] for k in ("suite","exit","artifact"))
-                                       and (old_counts==new_counts or (not same_runner and bool(old_counts.get("tests")) and bool(new_counts.get("tests")))))
+                            verdict_equal=all(expected[k]==result[k] for k in ("suite","exit","artifact"))
+                            comparable=(not same_runner and bool(old_counts.get("tests")) and bool(new_counts.get("tests"))
+                                        and all(old_counts.get(k,0)==new_counts.get(k,0) for k in ("fail","failures","errors","cancelled")))
+                            identical=verdict_equal and (old_counts==new_counts or comparable)
                             log("test_comparison",suite=result["suite"],recorded=old_counts,observed=new_counts,
-                                recorded_isolation=old[0]["isolation"],current_isolation=job.backend,matched=identical)
+                                recorded_isolation=old[0]["isolation"],current_isolation=job.backend,verdict_equal=verdict_equal,
+                                counts_equal=old_counts==new_counts,matched=identical)
                         if previous["name"]!=name or not identical:
                             raise ValueError(f"replay diverged at tool {count}: {name}")
                     messages.append({"role":"tool","tool_call_id":call["id"],"content":json.dumps(result,ensure_ascii=False)})

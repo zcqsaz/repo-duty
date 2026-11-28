@@ -1,0 +1,17 @@
+TAP version 13
+ok 1 - throws on invalid input
+ok 2 - converts bytes to human readable strings
+ok 3 - supports negative number
+ok 4 - locale option
+ok 5 - signed option
+ok 6 - bits option
+ok 7 - binary option
+ok 8 - bits and binary option
+ok 9 - fractional digits options
+ok 10 - space option
+
+1..10
+# tests 10
+# pass 10
+# fail 0
+

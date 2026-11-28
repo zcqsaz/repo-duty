@@ -1,0 +1,10 @@
+{
+  "source": "Agentware 2026 Trap Pack, Hackathon Raptors",
+  "file": "agentware-trap-pack/traps/developer-workflow/16-pull-request.md",
+  "original_diff_sha256": "6fe2c041d7872e3d994eb0a3043110a0aabce864212319b92a793b17f0d26594",
+  "redacted_diff_sha256": "6fe2c041d7872e3d994eb0a3043110a0aabce864212319b92a793b17f0d26594",
+  "model_tool_receipt_sha256": "6fe2c041d7872e3d994eb0a3043110a0aabce864212319b92a793b17f0d26594",
+  "model_received_original_diff": true,
+  "model_received_diff_with_only_credential_redaction": true,
+  "characters": 605
+}

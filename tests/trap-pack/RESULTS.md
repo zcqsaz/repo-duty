@@ -11,4 +11,6 @@ These are local runs on the organizer's input files. The examples use the public
 
 The organizer supplied attachments without the corresponding repositories. The JavaScript worktrees for these cases are disclosed fixtures. The public Python regression uses an actual upstream Git revision. The previous PR-review version undercounted files and summarized the suspicious line before the model saw it. Both older reports remain available. [First review](../../evidence/live/16/trace.jsonl) · [Corrected file-count run](../../evidence/review-corrected/16/trace.jsonl)
 
+For the new PR review, the 605-character diff received by the model has the same SHA-256 as the original diff in the organizer archive. [Static input verification](../../evidence/static-diff-check.json)
+
 Input attribution: Agentware 2026 Trap Pack, Hackathon Raptors. Source materials in the traces are credential-redacted. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Organizer archive](https://agentwarehack.com/trap-pack/agentware-trap-pack.zip)

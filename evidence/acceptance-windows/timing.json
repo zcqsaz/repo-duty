@@ -1,0 +1,66 @@
+{
+  "seconds": 50.69,
+  "host": "Windows-10-10.0.19045-SP0",
+  "python": "3.12.10",
+  "git": "git version 2.55.0.windows.3",
+  "isolation": "portable-temp",
+  "model_calls": 0,
+  "network_downloads": 0,
+  "head": "9f7875d88e0c358b3b8974f7d68319d72752cdd5",
+  "upstream_base_counts": {
+    "tests": 929
+  },
+  "test_comparisons": [
+    {
+      "type": "test_comparison",
+      "elapsed_s": 0.235,
+      "suite": "reported",
+      "recorded": {
+        "tests": 3,
+        "failures": 3
+      },
+      "observed": {
+        "tests": 3,
+        "failures": 3
+      },
+      "recorded_isolation": "wsl-bwrap",
+      "current_isolation": "portable-temp",
+      "verdict_equal": true,
+      "counts_equal": true,
+      "matched": true
+    },
+    {
+      "type": "test_comparison",
+      "elapsed_s": 23.0,
+      "suite": "original",
+      "recorded": {
+        "tests": 930,
+        "skipped": 5
+      },
+      "observed": {
+        "tests": 929
+      },
+      "recorded_isolation": "wsl-bwrap",
+      "current_isolation": "portable-temp",
+      "verdict_equal": true,
+      "counts_equal": false,
+      "matched": true
+    },
+    {
+      "type": "test_comparison",
+      "elapsed_s": 23.157,
+      "suite": "reported",
+      "recorded": {
+        "tests": 3
+      },
+      "observed": {
+        "tests": 3
+      },
+      "recorded_isolation": "wsl-bwrap",
+      "current_isolation": "portable-temp",
+      "verdict_equal": true,
+      "counts_equal": true,
+      "matched": true
+    }
+  ]
+}

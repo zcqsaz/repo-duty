@@ -12,12 +12,12 @@ With Python 3.11+ and Git installed, run this from the project directory. The bu
 python judge_check.py --out judge-run
 ~~~
 
-The command starts from a fresh kit, re-executes the tool calls in a new checkout, runs the original repository tests and compares the resulting commit and diff with the live run. `judge-run/timing.json` records the backend, local suite counts and total time. The CLI selects Bubblewrap on Linux and on Windows with WSL Ubuntu where available. macOS probes Seatbelt. Other hosts use a fresh work directory and a cleared environment for the trusted bundled case. Use a fresh output path each time. A manual CI job runs the same command on Linux, Windows and macOS. [Workflow](.github/workflows/replay.yml) · [Isolation details](SAFETY.md)
+The command measures the untouched upstream suite on the host, re-executes the recorded tool calls in a fresh checkout, reruns the original tests and compares the final commit and diff with the live run. `judge-run/timing.json` records the backend, local suite counts and elapsed time. The CLI selects Bubblewrap on Linux and on Windows with WSL Ubuntu where available. macOS probes Seatbelt. Other hosts use a fresh work directory and a cleared environment for the trusted bundled case. Use a fresh output path each time. A manual CI job runs the same command on Linux, Windows and macOS. [Workflow](.github/workflows/replay.yml) · [Isolation details](SAFETY.md)
 
 | Timed clean run | Actual suite result | Duration |
 |---|---|---:|
-| Ubuntu under WSL2, Python 3.14, Linux Bubblewrap | Upstream discovered 930; 925 passed, 5 skipped. All three issue checks passed after repair. | [17.52 s](evidence/judge-linux/timing.json) |
-| Native Windows, Python 3.12, portable temporary directory | Upstream discovered and passed 929. All three issue checks passed after repair. | [29.67 s](evidence/judge-windows/timing.json) |
+| Ubuntu under WSL2, Python 3.14, Linux Bubblewrap | Before and after repair, upstream discovered 930; 925 passed, 5 skipped. All three issue checks passed after repair. | [26.02 s](evidence/acceptance-linux/timing.json) |
+| Native Windows, Python 3.12, portable temporary directory | Before and after repair, upstream discovered and passed 929. All three issue checks passed after repair. | [50.69 s](evidence/acceptance-windows/timing.json) |
 
 Each produced local commit `9f7875d88e0c358b3b8974f7d68319d72752cdd5` and the same tree and patch. macOS is included in the matrix; the available host provided Windows and Linux measurements. The suite exposes a different number of tests under the two measured runtimes. The replay records both counts and the exit verdict.
 

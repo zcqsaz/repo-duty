@@ -1,14 +1,17 @@
 """Reproduce the previously released traces with their pinned original tool contract."""
 import argparse
+import hashlib
+from io import BytesIO
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 from examples import ROOT
 
-VERSION="228c06d"
+ARCHIVE_SHA="988a6d374ca165a45d3d2835f49adb2f3eeb8ea78b30e1d3edb43d47ffce76ac"
 SOURCES=("oncall.py","workspace.py","sandbox.py","fixtures.py","upstream.py")
 PROOFS={"04":"live","16":"review-corrected","17":"live","18":"live","82":"upstream-final"}
 
@@ -20,9 +23,11 @@ def main():
     runtime.mkdir(exist_ok=True)
     with TemporaryDirectory(prefix="repo-duty-archive-") as name:
         clean=Path(name);assets=clean/".runtime";assets.mkdir()
-        for file in SOURCES:
-            data=subprocess.check_output(["git","-C",str(ROOT),"show",VERSION+":"+file])
-            (clean/file).write_bytes(data)
+        data=(ROOT/"examples/archived-tools.zip").read_bytes()
+        if hashlib.sha256(data).hexdigest()!=ARCHIVE_SHA:raise ValueError("Versioned replay tools have changed")
+        with ZipFile(BytesIO(data)) as bundle:
+            for file in SOURCES:
+                (clean/file).write_bytes(bundle.read(file))
         if any(c!="82" for c in a.cases):
             pack=runtime/"agentware-trap-pack.zip"
             if not pack.exists():pack=ROOT.parent/"official/agentware-trap-pack.zip"

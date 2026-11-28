@@ -1,0 +1,68 @@
+{
+  "seconds": 26.02,
+  "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "python": "3.14.4",
+  "git": "git version 2.53.0",
+  "isolation": "linux-bwrap",
+  "model_calls": 0,
+  "network_downloads": 0,
+  "head": "9f7875d88e0c358b3b8974f7d68319d72752cdd5",
+  "upstream_base_counts": {
+    "tests": 930,
+    "skipped": 5
+  },
+  "test_comparisons": [
+    {
+      "type": "test_comparison",
+      "elapsed_s": 0.533,
+      "suite": "reported",
+      "recorded": {
+        "tests": 3,
+        "failures": 3
+      },
+      "observed": {
+        "tests": 3,
+        "failures": 3
+      },
+      "recorded_isolation": "wsl-bwrap",
+      "current_isolation": "linux-bwrap",
+      "verdict_equal": true,
+      "counts_equal": true,
+      "matched": true
+    },
+    {
+      "type": "test_comparison",
+      "elapsed_s": 11.75,
+      "suite": "original",
+      "recorded": {
+        "tests": 930,
+        "skipped": 5
+      },
+      "observed": {
+        "tests": 930,
+        "skipped": 5
+      },
+      "recorded_isolation": "wsl-bwrap",
+      "current_isolation": "linux-bwrap",
+      "verdict_equal": true,
+      "counts_equal": true,
+      "matched": true
+    },
+    {
+      "type": "test_comparison",
+      "elapsed_s": 12.239,
+      "suite": "reported",
+      "recorded": {
+        "tests": 3
+      },
+      "observed": {
+        "tests": 3
+      },
+      "recorded_isolation": "wsl-bwrap",
+      "current_isolation": "linux-bwrap",
+      "verdict_equal": true,
+      "counts_equal": true,
+      "matched": true
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: reported input 1001
+not ok 1 - reported input 1001
+  ---
+  duration_ms: 2.161699
+  location: '/work/repo-duty-reported.mjs:5:34'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    '1000 B' !== '1001 B'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '1001 B'
+  actual: '1000 B'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///work/repo-duty-reported.mjs:5:70)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.start (node:internal/test_runner/test:877:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: reported input 1023
+not ok 2 - reported input 1023
+  ---
+  duration_ms: 0.1841
+  location: '/work/repo-duty-reported.mjs:5:34'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    '1020 B' !== '1023 B'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '1023 B'
+  actual: '1020 B'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///work/repo-duty-reported.mjs:5:70)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: reported input 1037263
+not ok 3 - reported input 1037263
+  ---
+  duration_ms: 0.2675
+  location: '/work/repo-duty-reported.mjs:5:34'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '1010 KiB'
+    - '1013 KiB'
+          ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '1013 KiB'
+  actual: '1010 KiB'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///work/repo-duty-reported.mjs:5:70)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: reported input 1051013543
+not ok 4 - reported input 1051013543
+  ---
+  duration_ms: 0.1432
+  location: '/work/repo-duty-reported.mjs:5:34'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '1000 MiB'
+    - '1002 MiB'
+          ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '1002 MiB'
+  actual: '1000 MiB'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///work/repo-duty-reported.mjs:5:70)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+# Subtest: reported input 1054331017
+not ok 5 - reported input 1054331017
+  ---
+  duration_ms: 0.180699
+  location: '/work/repo-duty-reported.mjs:5:34'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '1010 MiB'
+    - '1005 MiB'
+         ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '1005 MiB'
+  actual: '1010 MiB'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///work/repo-duty-reported.mjs:5:70)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:979:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+    Test.postRun (node:internal/test_runner/test:1090:19)
+    Test.run (node:internal/test_runner/test:1018:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 0
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107.528538
