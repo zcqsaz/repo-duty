@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.runtime/
+.venv/
+__pycache__/
+*.pyc
+**/repo/
+**/STOP
+*.tmp
